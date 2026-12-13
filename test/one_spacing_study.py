@@ -5,7 +5,7 @@ Before and after study of Winter's 1, rendered to test/winter-one-spacing.pdf.
 Usage: python3 test/one_spacing_study.py [GIT_REF]
 
 GIT_REF: (optional) commit holding the "before" Winter files, default HEAD~1.
-The "after" files are the ones in Winter/. Samples print from fixed-weight
+The "after" files are the ones in dist/. Samples print from fixed-weight
 instances, since Chrome embeds variable fonts in PDFs as Type 3, which many
 viewers draw badly. A second check loads the real WOFF2 files in Chrome, which
 also runs them through its font sanitizer.
@@ -21,7 +21,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'scripts'))
 
 from fontTools.ttLib import TTFont  # noqa: E402
 from fontTools.varLib.instancer import instantiateVariableFont  # noqa: E402
@@ -48,11 +48,15 @@ PAIRS = ('1.1', '2.2', 'A1', 'A2', '1,111')
 
 
 def checkout(ref, folder):
-    """Write the Winter TTFs from a git commit into a folder."""
+    """Write the Winter TTFs from a git commit into a folder; builds before v5.0.2 lived in Winter/."""
     for stem in STYLES.values():
-        data = subprocess.run(['git', 'show', f'{ref}:Winter/{stem}.ttf'], cwd=ROOT,
-                              capture_output=True, check=True).stdout
-        (folder / f'{stem}.ttf').write_bytes(data)
+        for place in ('dist', 'Winter'):
+            shown = subprocess.run(['git', 'show', f'{ref}:{place}/{stem}.ttf'], cwd=ROOT, capture_output=True)
+            if shown.returncode == 0:
+                (folder / f'{stem}.ttf').write_bytes(shown.stdout)
+                break
+        else:
+            sys.exit(f'{ref} has no {stem}.ttf in dist/ or Winter/')
 
 
 def instance(source, opsz, wght, target):
@@ -157,12 +161,12 @@ def main():
         before = work / 'before'
         before.mkdir()
         checkout(ref, before)
-        status = load_check(ROOT / 'Winter', work)
+        status = load_check(ROOT / 'dist', work)
         print('Chrome WOFF2 load:', status)
         if any(s != 'fulfilled' for s in status):
             sys.exit('a WOFF2 file failed to load in Chrome')
         html = work / 'study.html'
-        html.write_text(page(before, ROOT / 'Winter', work), encoding='utf-8')
+        html.write_text(page(before, ROOT / 'dist', work), encoding='utf-8')
         subprocess.run([CHROME, '--headless=new', '--disable-gpu', f'--user-data-dir={work / "profile"}',
                         '--allow-file-access-from-files', '--no-pdf-header-footer', '--virtual-time-budget=10000',
                         f'--print-to-pdf={OUT}', html.as_uri()], capture_output=True, check=True)

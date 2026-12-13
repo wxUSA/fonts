@@ -11,21 +11,21 @@ Fixes the spacing around the `1`, which crowded periods and commas in `1.1` and 
 - **Side bearings match the outline.** hmtx said 222 while the outline started at 225 upright and 133 italic, so renderers that trust hmtx shifted the italic 1. The extra width is now split in the tabular 1's own left-to-right balance.
 - **Kerning before the 1.** Inter kerns `.` `,` `…` `A` `\` toward its narrow, footless 1. A separate lookup now eases those pairs so each matches the gap before a `2`, which has the same flat foot. Inter's kerning classes are untouched, since `one.ss01` shares them.
 - **One glyph object per glyph.** `one` and `one.tf` used to share an outline object in memory; they are now copied.
-- **Build recorded.** `build_winter.sh` holds the real command. The script defaults now match it: width 1242 and features cv03, cv04, cv05 and cv08.
+- **Build recorded.** `scripts/build_winter.sh` holds the real command. The script defaults now match it: width 1242 and features cv03, cv04, cv05 and cv08.
 
 Before and after: [test/winter-one-spacing.pdf](test/winter-one-spacing.pdf), from `python3 test/one_spacing_study.py`.
 
 ### Rebuild
 
 ```sh
-./build_winter.sh v5.0.2
-python3 compare_winter.py <old Winter dir> Winter    # only one, GDEF, GPOS and name should change
-python3 tune_one_kerning.py Winter                   # every gap should read equal; paste and rebuild if not
+scripts/build_winter.sh v5.0.2
+python3 scripts/compare_winter.py <old dir> dist       # only one, GDEF, GPOS and name should change
+python3 scripts/tune_one_kerning.py dist             # every gap should read equal; paste and rebuild if not
 python3 test/one_spacing_study.py                    # before and after PDF, plus a Chrome load check
 ```
 
 ### Known leftovers
 
-- Letters before the 1 (`a1`, `L1`, `h1`) sit about 2 to 3 percent of an em tighter than before a 2, from Inter's class kerning. Fine in practice; tune with `tune_one_kerning.py` if wanted.
+- Letters before the 1 (`a1`, `L1`, `h1`) sit about 2 to 3 percent of an em tighter than before a 2, from Inter's class kerning. Fine in practice; tune with `scripts/tune_one_kerning.py` if wanted.
 - `_1` and `j1` overlap as boxes only; the glyphs sit at different heights.
 - Not yet checked in Safari on macOS or Windows DirectWrite.

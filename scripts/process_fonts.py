@@ -33,7 +33,7 @@ Options:
                               - 'one:tnum:1080' = custom width 1080, side bearings in the tnum balance
                               - 'one:tnum:1080:96' = custom width 1080, outline moved to LSB 96
 
-Winter build: see build_winter.sh
+Winter build: see scripts/build_winter.sh
     -h, --help                Show help message
 
 Examples:
@@ -74,7 +74,7 @@ from fontTools.varLib.varStore import OnlineVarStoreBuilder
 #   custom_lsb: (optional) specific left side bearing to use
 # Common glyph names: zero, one, two, three, four, five, six, seven, eight, nine
 # Common features: tnum (tabular numbers), onum (oldstyle numbers), etc.
-# To find metrics, run: python inspect_glyph_widths.py <font.ttf> one
+# To find metrics, run: python3 scripts/inspect_glyph_widths.py <font.ttf> one
 SELECTIVE_GLYPH_FREEZING = [
     # tabular 1 shape at width 1242; with no LSB given, its side bearings keep the tabular balance
     ('one', 'tnum', True, 1242),
@@ -96,7 +96,7 @@ PROPORTIONAL_SPACING = {
 
 # Extra pair kerning, per source file stem, in font units at master locations (opsz, wght).
 # Inter kerns punctuation and A toward its narrow 1; these ease that for the wider 1.
-# Generate with: python3 tune_one_kerning.py <built Winter dir>
+# Generate with: python3 scripts/tune_one_kerning.py <built Winter dir>
 KERN_ADJUSTMENTS = {
     'InterVariable': {
         # .1 gap now vs .2: 14/100 414->414, 14/400 314->314, 14/900 246->246, 32/100 238->238, 32/400 195->195, 32/900 124->124
