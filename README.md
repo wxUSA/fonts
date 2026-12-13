@@ -1,0 +1,33 @@
+# Katabatic fonts
+
+Open fonts used by Katabatic Weather, with the untouched originals they are built from.
+
+| Folder | What |
+| --- | --- |
+| `Inter/` | Inter 4.001, as released |
+| `Sofia/` | Sofia Sans 4.101, as released |
+| `Winter/` | Notes and license for Winter, built from Inter |
+| `Flash/` | Notes and license for Flash, built from Sofia Sans |
+| `dist/` | Built fonts: TTF, WOFF and WOFF2 |
+| `scripts/` | Build and check tools |
+| `test/` | Specimen page and studies |
+
+## Fonts
+
+- **Winter**: body, interface and data. Inter with a wider, footed `1` and frozen character variants. See [Winter/README.md](Winter/README.md).
+- **Flash**: headings. Sofia Sans with sharp corners, a closed `4` and a one-story `g`, fitted to Winter's metrics. See [Flash/README.md](Flash/README.md).
+
+## Build
+
+```sh
+scripts/build_winter.sh v5.0.2    # Inter -> dist/Winter*
+scripts/build_flash.sh v5.0.2     # Sofia Sans -> dist/Flash*, needs Winter first
+```
+
+The release label is optional; it is added to each font's version string. Needs Python 3 with `fonttools`, `brotli` and `pyftfeatfreeze`. The study and tuning scripts also use `hb-shape` from HarfBuzz and Chrome.
+
+Open `test/preview-Winter.html` in a browser for the specimen; it loads the fonts from `dist/`.
+
+## License
+
+All fonts here are under the SIL Open Font License 1.1. Each folder carries its license: `Inter/LICENSE.txt`, `Sofia/OFL.txt`, `Winter/LICENSE.txt`, `Flash/LICENSE.txt`. Changes are listed in [CHANGELOG.md](CHANGELOG.md).

@@ -1,17 +1,36 @@
 # Changelog
 
-Winter is Inter Variable with the tabular 1 shape frozen into the default `1`, and cv03, cv04, cv05 and cv08 frozen. Assets releases are published to the S3 bucket; the tag on each commit matches the release.
+Assets releases are published to the S3 bucket; the tag on each commit matches the release. See [README.md](README.md) for the layout.
+
+## Unreleased
+
+### Added: Flash
+
+Heading face built from Sofia Sans 4.101, moved here from the brand work where it was drawn up as "Sofia Cut". Details in [Flash/README.md](Flash/README.md).
+
+- **Sharp corners.** Tiny corner radii become sharp corners, so the `a` tail and stem joints read the same everywhere. Turns sharper than 125° are left alone, as are accent marks, so comma accents such as `ș ț ď ľ` keep their tails.
+- **Closed 4.** Redrawn at every master; at thin weights the stem moves left so the counter still peaks below the top. The open 4 stays on `cv02`. Kerning after the closed 4 is removed, since it was drawn for the open top.
+- **One-story g.** From Sofia's Bulgarian de, spaced and kerned like `q`. Two-story on `ss02`, including `ğ ġ ģ`; the eared original on `cv10`.
+- **Slashed zero** on the `zero` feature, kerned like the zero.
+- **Winter metrics.** Scaled to Winter's cap height of 0.728 em with Winter's ascent and descent; Windows clipping bounds cover the heaviest weight.
+- **Clean tables.** Hinting removed, HVAR rebuilt from the edited outlines, family renamed, original copyright kept.
+
+### Changed
+
+- Built fonts live in `dist/`, tools in `scripts/`; `Winter/` and `Flash/` hold notes and licenses, `Inter/` and `Sofia/` the untouched sources.
+- `test/preview-Winter.html` is a new specimen for Winter and Flash, with light and dark modes.
+- Removed the Interludes and Inter SemiBold test fonts and the older study pages.
 
 ## v5.0.2, 2026-12-12
 
-Fixes the spacing around the `1`, which crowded periods and commas in `1.1` and collided with `A` at bold display sizes.
+Fixes the spacing around Winter's `1`, which crowded periods and commas in `1.1` and collided with `A` at bold display sizes.
 
 - **Width tables agree.** The `1` copied its outline from `one.tf` but kept Inter's narrow-1 entry in `HVAR`, the table browsers read widths from. At display sizes it was up to 200 units narrower than its outline needed, so its ink ran past its own advance at thin weights.
 - **Spaced like a proportional figure.** The tabular shape kept one width at every weight and optical size. The `1` now takes the average change in side bearings of the other proportional figures, so it tightens at display sizes with them. At the default location nothing changes: width 1242.
 - **Side bearings match the outline.** hmtx said 222 while the outline started at 225 upright and 133 italic, so renderers that trust hmtx shifted the italic 1. The extra width is now split in the tabular 1's own left-to-right balance.
 - **Kerning before the 1.** Inter kerns `.` `,` `…` `A` `\` toward its narrow, footless 1. A separate lookup now eases those pairs so each matches the gap before a `2`, which has the same flat foot. Inter's kerning classes are untouched, since `one.ss01` shares them.
 - **One glyph object per glyph.** `one` and `one.tf` used to share an outline object in memory; they are now copied.
-- **Build recorded.** `scripts/build_winter.sh` holds the real command. The script defaults now match it: width 1242 and features cv03, cv04, cv05 and cv08.
+- **Build recorded.** The build script holds the real command. The script defaults now match it: width 1242 and features cv03, cv04, cv05 and cv08.
 
 Before and after: [test/winter-one-spacing.pdf](test/winter-one-spacing.pdf), from `python3 test/one_spacing_study.py`.
 
@@ -19,9 +38,9 @@ Before and after: [test/winter-one-spacing.pdf](test/winter-one-spacing.pdf), fr
 
 ```sh
 scripts/build_winter.sh v5.0.2
-python3 scripts/compare_winter.py <old dir> dist       # only one, GDEF, GPOS and name should change
-python3 scripts/tune_one_kerning.py dist             # every gap should read equal; paste and rebuild if not
-python3 test/one_spacing_study.py                    # before and after PDF, plus a Chrome load check
+python3 scripts/compare_winter.py <old dir> dist    # only one, GDEF, GPOS and name should change
+python3 scripts/tune_one_kerning.py dist            # every gap should read equal; paste and rebuild if not
+python3 test/one_spacing_study.py                   # before and after PDF, plus a Chrome load check
 ```
 
 ### Known leftovers
