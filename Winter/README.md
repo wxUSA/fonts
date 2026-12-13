@@ -10,7 +10,7 @@ Axes: `opsz` 14 to 32, `wght` 100 to 900. Upright and italic.
 
 - Files: `../dist/WinterVariable{,-Italic}.{ttf,woff,woff2}`
 - Build: `scripts/build_winter.sh [release]`
-- Specimen: `../test/preview-Winter.html`
+- Specimen: `preview-Winter.html`
 - History: `../CHANGELOG.md`
 
 License: SIL Open Font License 1.1, see `LICENSE.txt`. Copyright The Inter Project Authors; modifications by Katabatic Weather.

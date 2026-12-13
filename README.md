@@ -6,11 +6,11 @@ Open fonts used by Katabatic Weather, with the untouched originals they are buil
 | --- | --- |
 | `Inter/` | Inter 4.001, as released |
 | `Sofia/` | Sofia Sans 4.101, as released |
-| `Winter/` | Notes and license for Winter, built from Inter |
-| `Flash/` | Notes and license for Flash, built from Sofia Sans |
+| `Winter/` | Notes, license and specimen page for Winter, built from Inter |
+| `Flash/` | Notes, license and specimen page for Flash, built from Sofia Sans |
 | `dist/` | Built fonts: TTF, WOFF and WOFF2 |
 | `scripts/` | Build and check tools |
-| `test/` | Specimen page and studies |
+| `test/` | Studies |
 
 ## Fonts
 
@@ -26,7 +26,7 @@ scripts/build_flash.sh v5.0.2     # Sofia Sans -> dist/Flash*, needs Winter firs
 
 The release label is optional; it is added to each font's version string. Needs Python 3 with `fonttools`, `brotli` and `pyftfeatfreeze`. The study and tuning scripts also use `hb-shape` from HarfBuzz and Chrome.
 
-Open `test/preview-Winter.html` in a browser for the specimen; it loads the fonts from `dist/`.
+Each face has a specimen page, `Winter/preview-Winter.html` and `Flash/preview-Flash.html`. Open one in a browser; it loads the fonts from `dist/`, so it always shows the latest build.
 
 ## License
 

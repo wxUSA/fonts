@@ -13,6 +13,7 @@ Axis: `wght` 1 to 1000. Upright only.
 
 - Files: `../dist/FlashVariable.{ttf,woff,woff2}`
 - Build: `scripts/build_flash.sh [release]`, after Winter. Glyph changes are in `scripts/flash_cut.py`.
+- Specimen: `preview-Flash.html`
 - Alternate: `python3 scripts/build_flash.py --straight --out <dir>` also squares the flared stem feet, as Sofia Straight.
 
 License: SIL Open Font License 1.1, see `LICENSE.txt`. Copyright The Sofia Sans Project Authors; modifications by Katabatic Weather.

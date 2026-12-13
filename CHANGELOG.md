@@ -18,7 +18,7 @@ Heading face built from Sofia Sans 4.101, moved here from the brand work where i
 ### Changed
 
 - Built fonts live in `dist/`, tools in `scripts/`; `Winter/` and `Flash/` hold notes and licenses, `Inter/` and `Sofia/` the untouched sources.
-- `test/preview-Winter.html` is a new specimen for Winter and Flash, with light and dark modes.
+- New specimen pages, `Winter/preview-Winter.html` and `Flash/preview-Flash.html`, with light and dark modes.
 - Removed the Interludes and Inter SemiBold test fonts and the older study pages.
 
 ## v5.0.2, 2026-12-12
