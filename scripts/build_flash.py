@@ -178,7 +178,7 @@ def build(stem, family, straight=False, out=DIST, release=None, source=SOURCE, w
 
 def main():
     parser = argparse.ArgumentParser(description='Build Flash from Sofia Sans')
-    parser.add_argument('--release', metavar='TAG', help='assets release label for the version string, e.g. v5.0.2')
+    parser.add_argument('--release', metavar='TAG', help='assets release label for the version string, e.g. v5.0.3')
     parser.add_argument('--out', default=str(DIST), help='output directory (default: dist)')
     parser.add_argument('--straight', action='store_true', help='build the Sofia Straight alternate instead')
     args = parser.parse_args()

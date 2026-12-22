@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build Winter from Inter Variable (Inter/) into dist/ as TTF, WOFF and WOFF2.
-# Usage: scripts/build_winter.sh [release]   e.g. scripts/build_winter.sh v5.0.2
+# Usage: scripts/build_winter.sh [release]   e.g. scripts/build_winter.sh v5.0.3
 # out: (optional) WINTER_OUT output directory, default dist
 set -euo pipefail
 

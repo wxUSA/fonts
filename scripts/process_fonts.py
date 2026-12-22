@@ -649,6 +649,137 @@ def freeze_features(input_font, output_font, features, rename_from=None, rename_
     print(f"  ✓ Created: {output_font}")
     return True
 
+def freeze_map(font, features):
+    """Base to alternate glyph pairs from the single substitutions of the frozen features."""
+    gsub = font['GSUB'].table
+    pairs = {}
+    for record in gsub.FeatureList.FeatureRecord:
+        if record.FeatureTag not in features:
+            continue
+        for index in record.Feature.LookupListIndex:
+            for sub in gsub.LookupList.Lookup[index].SubTable:
+                sub = getattr(sub, 'ExtSubTable', sub)
+                pairs.update(getattr(sub, 'mapping', None) or {})
+    return pairs
+
+
+def extend_frozen_lookups(font_path, features):
+    """
+    Teach GSUB about the alternates a feature freeze put in cmap.
+
+    pyftfeatfreeze points cmap at the alternate (nine to nine.ss01) but leaves every
+    other lookup keyed on the base glyph, so tnum, sups, frac and the rest skip it.
+    Wherever a frozen base glyph is a lookup input, its alternate is added too, and
+    outputs go through the same freeze (nine.tf becomes nine.tf.ss01). GPOS is left
+    alone: Inter kerns the alternates as glyphs of their own.
+
+    Returns the number of entries added.
+    """
+    font = TTFont(font_path)
+    fz = freeze_map(font, features)
+    if not fz:
+        return 0
+    order = {name: i for i, name in enumerate(font.getGlyphOrder())}
+    out = lambda g: fz.get(g, g)  # noqa: E731
+    added = 0
+
+    def with_alts(glyphs):
+        """Copy of a glyph list with every frozen base swapped for its alternate."""
+        return [fz.get(g, g) for g in glyphs]
+
+    def extend_coverage(cov):
+        nonlocal added
+        if cov is None:
+            return
+        have = set(cov.glyphs)
+        new = [fz[g] for g in cov.glyphs if g in fz and fz[g] not in have]
+        if new:
+            cov.glyphs = sorted(cov.glyphs + new, key=order.get)
+            added += len(new)
+
+    def extend_classdef(cd):
+        nonlocal added
+        if cd is None:
+            return
+        for g, cls in list(cd.classDefs.items()):
+            if g in fz and fz[g] not in cd.classDefs:
+                cd.classDefs[fz[g]] = cls
+                added += 1
+
+    for lookup in font['GSUB'].table.LookupList.Lookup:
+        for sub in lookup.SubTable:
+            kind = lookup.LookupType
+            if kind == 7:
+                sub, kind = sub.ExtSubTable, sub.ExtSubTable.LookupType
+            if kind == 1:
+                for base, target in list(sub.mapping.items()):
+                    alt = fz.get(base)
+                    if alt and alt not in sub.mapping and out(target) != alt:
+                        sub.mapping[alt] = out(target)
+                        added += 1
+            elif kind == 2:
+                for base, seq in list(sub.mapping.items()):
+                    alt = fz.get(base)
+                    if alt and alt not in sub.mapping:
+                        sub.mapping[alt] = with_alts(seq)
+                        added += 1
+            elif kind == 3:
+                for base, alts in list(sub.alternates.items()):
+                    alt = fz.get(base)
+                    if alt and alt not in sub.alternates:
+                        sub.alternates[alt] = [g for g in with_alts(alts) if g != alt] or alts
+                        added += 1
+            elif kind == 4:
+                for first, ligs in list(sub.ligatures.items()):
+                    for lig in list(ligs):
+                        seq = [first] + lig.Component
+                        frozen_seq = with_alts(seq)
+                        if frozen_seq == seq:
+                            continue
+                        target = sub.ligatures.setdefault(frozen_seq[0], [])
+                        if any(x.Component == frozen_seq[1:] for x in target):
+                            continue
+                        copy_lig = copy.deepcopy(lig)
+                        copy_lig.Component = frozen_seq[1:]
+                        copy_lig.LigGlyph = out(lig.LigGlyph)
+                        copy_lig.CompCount = len(frozen_seq)
+                        # longest first, as the ligature lookup tries them in order
+                        target.append(copy_lig)
+                        target.sort(key=lambda x: -len(x.Component))
+                        added += 1
+            elif kind == 6 and sub.Format == 3:
+                for cov in sub.BacktrackCoverage + sub.InputCoverage + sub.LookAheadCoverage:
+                    extend_coverage(cov)
+            elif kind == 6 and sub.Format == 2:
+                extend_coverage(sub.Coverage)
+                for cd in (sub.BacktrackClassDef, sub.InputClassDef, sub.LookAheadClassDef):
+                    extend_classdef(cd)
+            elif kind == 6 and sub.Format == 1:
+                sets = dict(zip(sub.Coverage.glyphs, sub.ChainSubRuleSet))
+                for glyph, ruleset in list(sets.items()):
+                    for rule in list(ruleset.ChainSubRule if ruleset else []):
+                        parts = (rule.Backtrack, rule.Input, rule.LookAhead)
+                        if all(with_alts(p) == p for p in parts):
+                            continue
+                        dup = copy.deepcopy(rule)
+                        dup.Backtrack, dup.Input, dup.LookAhead = (with_alts(p) for p in parts)
+                        ruleset.ChainSubRule.append(dup)
+                        ruleset.ChainSubRuleCount = len(ruleset.ChainSubRule)
+                        added += 1
+                for glyph, ruleset in list(sets.items()):
+                    alt = fz.get(glyph)
+                    if alt and alt not in sets:
+                        sets[alt] = copy.deepcopy(ruleset)
+                        added += 1
+                glyphs = sorted(sets, key=order.get)
+                sub.Coverage.glyphs = glyphs
+                sub.ChainSubRuleSet = [sets[g] for g in glyphs]
+                sub.ChainSubRuleSetCount = len(glyphs)
+
+    font.save(font_path)
+    return added
+
+
 def convert_to_woff(ttf_path, woff_path):
     """Convert TTF to WOFF using fonttools."""
     from fontTools.ttLib import TTFont
@@ -743,6 +874,8 @@ def process_fonts(input_dir, output_dir, features, glyph_substitutions=None, ren
             if not freeze_features(input_for_features, str(ttf_output), features, rename_from, rename_to):
                 print(f"  ✗ Feature freezing failed, Skipping web font generation for {ttf_file.name}")
                 continue
+            count = extend_frozen_lookups(str(ttf_output), set(features))
+            print(f"  ✓ Added {count} GSUB entries for the frozen alternates")
         elif not glyph_substitutions:
             # No features and no glyph substitutions, just copy with optional rename
             import shutil

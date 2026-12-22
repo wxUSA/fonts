@@ -2,7 +2,14 @@
 
 Assets releases are published to the S3 bucket; the tag on each commit matches the release. See [README.md](README.md) for the layout.
 
-## Unreleased
+## v5.0.3, unreleased
+
+### Fixed: Winter features skipped the frozen alternates
+
+Freezing `cv03 cv04 cv05 cv08` pointed cmap at the open 6 and 9, the tailed l and the serifed I, but every other lookup still keyed on the original glyphs. The build now adds each alternate wherever its original is a lookup input; 1,373 entries per face. GPOS is unchanged, since Inter kerns the alternates as glyphs of their own.
+
+- **Tabular figures.** With `tnum`, 6 and 9 kept proportional widths and a different glyph build, so `1739` rendered with an uneven 9 in Firefox and columns drifted. All ten digits are now tabular.
+- **Superscripts, subscripts and fractions.** `sups`, `subs`, `sinf`, `numr`, `dnom` and `frac` now reach 6, 9 and l. Fractions with a 6 or 9, such as `1/9`, did not format before.
 
 ### Added: Flash
 

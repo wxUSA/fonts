@@ -20,8 +20,8 @@ Open fonts used by Katabatic Weather, with the untouched originals they are buil
 ## Build
 
 ```sh
-scripts/build_winter.sh v5.0.2    # Inter -> dist/Winter*
-scripts/build_flash.sh v5.0.2     # Sofia Sans -> dist/Flash*, needs Winter first
+scripts/build_winter.sh v5.0.3    # Inter -> dist/Winter*
+scripts/build_flash.sh v5.0.3     # Sofia Sans -> dist/Flash*, needs Winter first
 ```
 
 The release label is optional; it is added to each font's version string. Needs Python 3 with `fonttools`, `brotli` and `pyftfeatfreeze`. The study and tuning scripts also use `hb-shape` from HarfBuzz and Chrome.

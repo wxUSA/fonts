@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build Flash from Sofia Sans (Sofia/) into dist/ as TTF, WOFF and WOFF2.
-# Usage: scripts/build_flash.sh [release]   e.g. scripts/build_flash.sh v5.0.2
+# Usage: scripts/build_flash.sh [release]   e.g. scripts/build_flash.sh v5.0.3
 # Needs dist/WinterVariable.ttf, since Flash takes Winter's metrics.
 # out: (optional) FLASH_OUT output directory, default dist
 set -euo pipefail
