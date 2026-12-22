@@ -2,7 +2,7 @@
 
 Assets releases are published to the S3 bucket; the tag on each commit matches the release. See [README.md](README.md) for the layout.
 
-## v5.0.3, unreleased
+## v5.0.3, 2026-12-21
 
 ### Fixed: Winter features skipped the frozen alternates
 
@@ -10,6 +10,10 @@ Freezing `cv03 cv04 cv05 cv08` pointed cmap at the open 6 and 9, the tailed l an
 
 - **Tabular figures.** With `tnum`, 6 and 9 kept proportional widths and a different glyph build, so `1739` rendered with an uneven 9 in Firefox and columns drifted. All ten digits are now tabular.
 - **Superscripts, subscripts and fractions.** `sups`, `subs`, `sinf`, `numr`, `dnom` and `frac` now reach 6, 9 and l. Fractions with a 6 or 9, such as `1/9`, did not format before.
+
+### Added: static TTFs
+
+`scripts/static_fonts.py` cuts every named instance of Winter and Flash into `dist/static/`, 27 files, named for desktop and office apps. Moved here from the brand repo's tools.
 
 ### Added: Flash
 

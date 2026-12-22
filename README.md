@@ -8,7 +8,7 @@ Open fonts used by Katabatic Weather, with the untouched originals they are buil
 | `Sofia/` | Sofia Sans 4.101, as released |
 | `Winter/` | Notes, license and specimen page for Winter, built from Inter |
 | `Flash/` | Notes, license and specimen page for Flash, built from Sofia Sans |
-| `dist/` | Built fonts: TTF, WOFF and WOFF2 |
+| `dist/` | Built fonts: TTF, WOFF and WOFF2; static TTFs per weight in `dist/static/` |
 | `scripts/` | Build and check tools |
 | `test/` | Studies |
 
@@ -22,7 +22,10 @@ Open fonts used by Katabatic Weather, with the untouched originals they are buil
 ```sh
 scripts/build_winter.sh v5.0.3    # Inter -> dist/Winter*
 scripts/build_flash.sh v5.0.3     # Sofia Sans -> dist/Flash*, needs Winter first
+python3 -I scripts/static_fonts.py  # dist/*Variable.ttf -> dist/static, one TTF per weight
 ```
+
+The static TTFs are for desktop and office apps, which only pair Regular with Bold: Regular, Italic, Bold and Bold Italic link as one family, other weights carry typographic family names. Winter is cut at its 14 pt optical size. On Linux, copy `dist/static/` to `~/.local/share/fonts/katabatic/` and run `fc-cache -f`.
 
 The release label is optional; it is added to each font's version string. Needs Python 3 with `fonttools`, `brotli` and `pyftfeatfreeze`. The study and tuning scripts also use `hb-shape` from HarfBuzz and Chrome.
 
